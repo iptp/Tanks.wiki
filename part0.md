@@ -4,7 +4,7 @@
 
 Go to *Scenario > Open...*, navigate to the tutorial's directory and open the **start_here** file.
 
-![](../blob/master/images/main-window.png)
+![](images/main-window.png)
 
 Here we can see the main elements of the Greenfoot interface:
 * The **class diagram**, that lists the scenarío's classes
