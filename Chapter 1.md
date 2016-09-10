@@ -26,7 +26,7 @@ public class Chassis extends Actor
 Declares the Chassis class as a kind of actor. The smaller block inside that one,
 
 ```java
-void act()
+public void act()
 {
 	// Move 4 pixels forward
 	move(4);
@@ -62,16 +62,19 @@ public void act()
 }
 ```
 
-Note that "up" needs to be between quotation marks. Let's make the chassis move in reverse as well:
+Use the **tab** key to create the nesting. This is not mandatory, but makes the code much easier to comprehend. Note that "up" needs to be between quotation marks. Let's make the chassis move in reverse as well:
 
 ```java
-if(Greenfoot.isKeyDown("up"))
+public void act()
 {
-	move(4);
-}
-else if(Greenfoot.isKeyDown("down"))
-{
-	move(-4);
+	if(Greenfoot.isKeyDown("up"))
+	{
+		move(4);
+	}
+	else if(Greenfoot.isKeyDown("down"))
+	{
+		move(-4);
+	}
 }
 ```
 
@@ -100,6 +103,8 @@ public void act()
 }
 ```
 
+The type of isKeyDown()'s parameter, **String**, represents a sequence of characters. Text between double quotation marks are a called **string literals**.
+
 After finishing this, press **Compile** at the top left corner, go back to the main window, create a chassis and press **Play**. The chassis will move with your keypresses. Now, let's remove those hard-coded numbers from move() and turn():
 
 ```java
@@ -111,13 +116,12 @@ public class Chassis extends Actor
 	...
 ```
 
-By doing this, every Chassis object will have its turnSpeed and moveSpeed *fields*. This way, we can have tanks that move or turn at different speeds. The *private* keyword means that only the Chassis class can read and modify those attributes.
+By doing this, every Chassis object will have its turnSpeed and moveSpeed *fields*. This way, we can have tanks that move or turn at different speeds. The *private* keyword means that only code in the Chassis class can read and modify the *turnSpeed* and *moveSpeed* attributes.
 
-Side note: don't write the *...* in the code.
+Side note: don't write the **...** ellipsis. This just means that I ommited some code that shouldn't be modified.
 
 ```java
 	...
-
 	public void act()
 	{
 		drive();
@@ -145,7 +149,8 @@ Side note: don't write the *...* in the code.
 	}
 }
 ```
-We moved the functionality to a new method, *void drive()*. Note that field and method names can only contain letters, numbers and underscores, but may not start with a number. Also, having fields and methods with the same name is not allowed.
+
+We moved the functionality in act() to a new method, `void drive()`. Note that field and method names can only contain letters, numbers and underscores, but may not start with a number. Also, having fields and methods with the same name is not allowed.
 
 ## The Cannon
 
@@ -158,15 +163,13 @@ public class Chassis extends Actor
 	private int moveSpeed = 4;
 
 	private Cannon turret = new Cannon();
-
 	...
 ```
 
-However, this won't make the cannon appear on the world. We need to call *void addObject(Actor,int,int)* from the World class, when the Chassis is added to the world:
+However, this won't make the cannon appear on the world. We need to call `void addObject(Actor,int,int)` from the World class, when the Chassis is added to the world:
 
 ```java
 	...
-
 	public void addedToWorld(World w)
 	{
 		w.addObject(turret, getX(), getY());
@@ -176,17 +179,17 @@ However, this won't make the cannon appear on the world. We need to call *void a
 	{
 		drive();
 	}
-
 	...
 ```
 
-The addedToWorld method need to have this exact signature, *void addedToWorld(World)*. The lowercase w is the name of the parameter, it can be something else if you want, but remember to change it in `w.addObject` as well. At this point, the cannon should spawn with the chassis, but won't follow it.
+When a method, addObject() in this case, takes many parameters, you must separate them with commas.
+
+The addedToWorld method must have this exact signature, `void addedToWorld(World)`, because that's how it was declared in the **Actor**. You can find that in the documentation if necessary. The lowercase w is the name of the parameter, it can be something else if you want, but remember to change it in `w.addObject` as well. At this point, the cannon should spawn on top of the chassis. We still need to make the cannon follow it when the game runs:
 
 ```java
 public void drive()
 {
 	...
-
 	if(Greenfoot.isKeyDown("down"))
 	{
 		move(-moveSpeed);
@@ -215,12 +218,11 @@ public void drive()
 		turn(-turnSpeed);
 		turret.turn(-turnSpeed);
 	}
-
 	...
 }
 ```
 
-Next, we're going to use the **z** and **x** keys to aim the cannon. Open the Cannon class in the editor.
+Next, we're going to use the **z** and **x** keys to aim the cannon. Open the Cannon class in the editor and write:
 
 ```java
 public class Cannon extends Actor
@@ -248,7 +250,7 @@ public class Cannon extends Actor
 
 ### Shooting
 
-When the space bar is pressed, the cannon should create a bullet facing the same direction.
+When the spacebar is pressed, the cannon should create a bullet facing the same direction as it.
 
 ```java
 public class Cannon extends Actor
@@ -264,9 +266,7 @@ public class Cannon extends Actor
 			fire();
 		}
 	}
-```
 
-```java
 	public void fire()
 	{
 		Bullet b = new Bullet();
@@ -276,30 +276,14 @@ public class Cannon extends Actor
 }
 ```
 
-```java
-public class Chassis extends Actor
-{
-	...
-	public void act()
-	{
-		drive();
-		turret.aim();
-		if(Greenfoot.isKeyDown("space"))
-		{
-			turret.fire();
-		}
-	}
-	...
-```
-
-The line `Bullet b = new Bullet();` declares a *variable* of type bullet. Every time the execution arrives here, a new bullet is created. The b variable will only exist inside the fire() method, but the object itself will stay alive after being added to the world. At this point, the turret should spawn bullets correctly, but they won't move. Let's edit the Bullet class to implement this.
+The line `Bullet b = new Bullet();` declares a *variable* of type bullet inside the fire() method. Every time the execution arrives there, a bullet object will be created by **new**. At this point, the turret should spawn bullets correctly, but they won't move. Let's implement this inside the bullet class.
 
 ```java
 public class Bullet extends Actor
 {
 	public void act()
 	{
-		if(isAtEdge())
+		if(isAtEdge()) // Did I hit the edge?
 		{
 			getWorld().removeObject(this);
 		}
@@ -311,23 +295,11 @@ public class Bullet extends Actor
 }
 ```
 
-The first if-block will destroy the bullet when it reaches the edges of the world. The **this** keyword refers to the object that is currently being accessed, the bullet.
+The first if-block will destroy the bullet when it reaches the edges of the world. The **this** keyword refers to the object that is currently being accessed, that is, the bullet itself.
 
 ## Targets
 
-Next, we are going to add targets that can be taken down by bullets.
-
-```java
-public class Target extends Actor
-{
-	public void takeDamage()
-	{
-		getWorld().removeObject(this);
-	}
-}
-```
-
-Going back to the Bullet class:
+Next, we are going to make the bullets destory targets:
 
 ```java
 public class Bullet extends Actor
@@ -338,11 +310,11 @@ public class Bullet extends Actor
 		...
 ```
 
-The *Actor getOneIntersectingObject(java.lang.Class<?>)* returns one object of the given class if is touching the current actor. If no targets are touching the bullet, the method will return *null*. This is a constant that stands for "no object".
+The `Actor getOneIntersectingObject(java.lang.Class<?>)` method returns one object of the given class if is touching the current actor. If no targets are touching the bullet, the method will return *null*. This is a constant that stands for "no object".
 
 ```java
 		...
-		if(target != null)
+		if(target != null) // Did I hit a target?
 		{
 			getWorld().removeObject(target);
 			getWorld().removeObject(this);
@@ -350,16 +322,16 @@ The *Actor getOneIntersectingObject(java.lang.Class<?>)* returns one object of t
 		...
 ```
 
-We compare tagret against *null* to check if it hit something, and destroy both the bullet and the target if it did. The **!=** is a *comparison operator* that stands for "not equal to". For reference, here is a table of all comparison operators:
+We compare target against *null* to check if it hit something, and destroy both the bullet and the target if it did. **!=** is a *comparison operator* that stands for "not equal to". For reference, here is a table of all comparison operators:
 
 | Symbol | Meaning |
 |:---:|---:|
-| == | equal to |
-| != | not equal to |
-| &lt | less than |
-| > | greater than |
-| &lt= | less or equal |
-| >= | greater or equal |
+| `==` | equal to |
+| `!=` | not equal to |
+| `<` | less than |
+| `>` | greater than |
+| `<=` | less or equal |
+| `>=` | greater or equal |
 
 Moving on: if the bullet did not hit a target, we check if it hit the world edges and destory it. If it didn't, we make it move.
 
@@ -377,4 +349,33 @@ Moving on: if the bullet did not hit a target, we check if it hit the world edge
 }
 ```
 
-At this point, you can create a tank (via *new Chassis*), add some targets and play around with it. It's very barebones, so in the next chapter we'll add some minor improvements.
+At this point, you can create a tank (via `new Chassis()`), add some targets and play around with it. It's very barebones, so in the next chapter we'll add some minor improvements. If you have any issues, the code for this chapter is inside the *chapter1* scenario.
+
+## Common Problems
+
+#### There's a red underscore at the end of a line
+
+You probably forgot a semicolon there. All commands must end with a semicolon.
+
+#### My if/else/else-If block is acting weird
+
+```java
+if(condition); // <- the issue
+{
+	some code;
+}
+```
+
+Don't write a semicolon between the if condition and the block of code. That's the same as writing:
+
+```java
+if(condition) { } // Empty body
+
+{
+	some code; // executes every time
+}
+```
+
+#### The cannon is not showing up
+
+Make sure that the declaration of addedToWorld is `public void addedToWorld(World parameter_name)`. If it doesn't return void and take a World, it's considered a different method and won't be called.
